@@ -1,0 +1,15 @@
+## Ask: 2026 年 11 月运营知识库的引用量、会话数、去重用户数、问题数各是多少？
+
+```sql
+SELECT COUNT(*) AS citation_cnt, COUNT(DISTINCT session_id) AS session_cnt, COUNT(DISTINCT user_attr) AS user_cnt, (SELECT COUNT(*) FROM v_ops_questions q WHERE q.q_at >= TIMESTAMP '2026-11-01' AND q.q_at < TIMESTAMP '2026-12-01') AS question_cnt FROM v_ops_citations c WHERE c.cited_at >= TIMESTAMP '2026-11-01' AND c.cited_at < TIMESTAMP '2026-12-01'
+```
+
+| citation_cnt | session_cnt | user_cnt | question_cnt |
+|---|---|---|---|
+| 225 | 122 | 42 | 320 |
+
+## Calibers riding with this result (metric definitions used)
+
+---
+*engine: semantic-ask v0 · single-SELECT guard · self-heal retry · backend: DuckDB (ops-acceptance/ops_replica.duckdb) · calibers versioned in semantic/models.yaml · 2026-11-30T19:43:51*
+★ github.com/vicfei/dsh-WrenAI
