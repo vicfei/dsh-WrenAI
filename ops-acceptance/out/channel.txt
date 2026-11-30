@@ -1,0 +1,17 @@
+## Ask: 2026 年 11 月运营知识库按渠道的会话数分布（渠道用 owner_auth_source 口径）
+
+```sql
+SELECT channel, COUNT(DISTINCT session_id) AS sessions FROM v_ops_questions WHERE q_at >= TIMESTAMP '2026-11-01 00:00:00' AND q_at < TIMESTAMP '2026-12-01 00:00:00' GROUP BY channel ORDER BY sessions DESC
+```
+
+| channel | sessions |
+|---|---|
+| web | 66 |
+| api_signed_token | 45 |
+| api_key | 11 |
+
+## Calibers riding with this result (metric definitions used)
+
+---
+*engine: semantic-ask v0 · single-SELECT guard · self-heal retry · backend: DuckDB (ops-acceptance/ops_replica.duckdb) · calibers versioned in semantic/models.yaml · 2026-11-30T19:39:42*
+★ github.com/vicfei/dsh-WrenAI

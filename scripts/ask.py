@@ -314,12 +314,14 @@ def run_sql(dsn, sql, duck=None):
 def fmt(v):
     if v is None:
         return ""
+    if isinstance(v, (dt.date, dt.datetime, dt.time)):
+        return str(v)
     if isinstance(v, float):
         return f"{v:.6g}"
     if not isinstance(v, int):  # PG text format → compress numerics for display
         try:
             return f"{float(v):.6g}"
-        except ValueError:
+        except (ValueError, TypeError):
             return str(v)
     return str(v)
 
@@ -559,7 +561,7 @@ def main():
     print(f"```sql\n{sql}\n```\n")
     print("| " + " | ".join(cols) + " |")
     print("|" + "---|" * len(cols))
-    for r in rows[:12]:
+    for r in rows:  # full result — ops reports are the product, display caps distort artifacts
         print("| " + " | ".join(fmt(v) for v in r) + " |")
     print("\n" + t("calibers"))
     for m in plan.get("metrics_used", []):
