@@ -8,22 +8,22 @@ SELECT session_id, COUNT(*) AS question_count, MIN(user_attr) AS user_attr FROM 
 |---|---|---|
 | sess-0011-f | 10 | UM00025 |
 | sess-0115-d | 10 | UM00006 |
-| sess-0072-b | 8 | UM00010 |
 | sess-0089-c | 8 | usernat-native-05@weknora.local |
+| sess-0072-b | 8 | UM00010 |
 | sess-0116-b | 6 | UM00035 |
-| sess-0113-a | 6 | UM00010 |
-| sess-0136-f | 6 | UM00012 |
 | sess-0006-b | 6 | UM00007 |
-| sess-0123-a | 5 | usernat-native-06@weknora.local |
-| sess-0026-b | 5 | UM00006 |
-| sess-0017-e | 5 | UM00016 |
+| sess-0136-f | 6 | UM00012 |
+| sess-0113-a | 6 | UM00010 |
 | sess-0056-a | 5 | UM00021 |
-| sess-0050-d | 4 | usernat-native-06@weknora.local |
-| sess-0055-b | 4 | UM00002 |
+| sess-0123-a | 5 | usernat-native-06@weknora.local |
+| sess-0017-e | 5 | UM00016 |
+| sess-0026-b | 5 | UM00006 |
+| sess-0102-d | 4 | UM00023 |
 | sess-0042-e | 4 | usernat-native-01@weknora.local |
+| sess-0101-f | 4 | UM00016 |
 
 ## Calibers riding with this result (metric definitions used)
 
 ---
-*engine: semantic-ask v0 · single-SELECT guard · self-heal retry · backend: DuckDB (ops-acceptance/ops_replica.duckdb) · calibers versioned in semantic/models.yaml · 2026-11-30T19:45:15*
+*engine: semantic-ask v0 · single-SELECT guard · self-heal retry · backend: DuckDB (ops-acceptance/ops_replica.duckdb) · calibers versioned in semantic/models.yaml · 2026-12-02T11:25:00*
 ★ github.com/vicfei/dsh-WrenAI

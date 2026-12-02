@@ -1,6 +1,7 @@
 dataset: weknora_ops
 description: >
-  WeKnora KB usage ops semantic layer (acceptance replica, wsl2 task brief 2026-11-30).
+  WeKnora KB usage ops semantic layer v2 (acceptance replica, wsl2 brief 2026-11-30 + M3.2
+  self-pollution exclusion: views drop the ops-analyst agent's own sessions, NULL-safe).
   The six production caliber pitfalls are structurally encoded in two semantic views
   (v_ops_citations / v_ops_questions): KB identity pinned to 76414e83… via chunks
   (ghost same-name KBs excluded), jsonb citation expansion, session attribution for
@@ -10,22 +11,11 @@ tables:
   v_ops_citations: {key: msg_id, cols: "msg_id varchar(36), session_id varchar, cited_at timestamp, kb_id varchar, chunk_id varchar, user_attr varchar, channel varchar, agent_id varchar"}
   v_ops_questions: {key: msg_id, cols: "msg_id varchar(36), session_id varchar, q_at timestamp, user_attr varchar, channel varchar, agent_id varchar"}
 metrics:
-  kb_refs:
-    expr: citations
-    caliber: "引用量 = COUNT(*) on v_ops_citations（引用元素粒度，一个 assistant 引用数组元素一行）；月窗口 [2026-11-01, 2026-12-01) 过滤 cited_at"
-    version: 1
-  qa_sessions:
-    expr: sessions
-    caliber: "会话数 = COUNT(DISTINCT session_id) on v_ops_citations（或 v_ops_questions，两者会话集相同）；月窗口过滤"
-    version: 1
-  kb_questions:
-    expr: questions
-    caliber: "问题数 = COUNT(*) on v_ops_questions（问题行粒度，会话归因已内建——user 行经命中会话集归入）；月窗口过滤 q_at"
-    version: 1
-  um_users:
-    expr: users
-    caliber: "去重用户 = COUNT(DISTINCT user_attr)（UM 三段串第三段已解析，原生用户已回退 email）；月窗口过滤"
-    version: 1
+  kb_refs: {expr: citations, caliber: "引用量 = COUNT(*) on v_ops_citations（引用元素粒度，一个 assistant 引用数组元素一行）；月窗口 [2026-11-01, 2026-12-01) 过滤 cited_at；v2：运营分析师(ops-analyst)自身会话剔除（自污染防治，NULL 安全）", version: 2}
+  qa_sessions: {expr: sessions, caliber: "会话数 = COUNT(DISTINCT session_id) on v_ops_citations（或 v_ops_questions，两者会话集相同）；月窗口过滤；v2：ops-analyst 会话剔除", version: 2}
+  kb_questions: {expr: questions, caliber: "问题数 = COUNT(*) on v_ops_questions（问题行粒度，会话归因已内建——user 行经命中会话集归入，禁止对 user 行做 jsonb 展开）；月窗口过滤 q_at；v2：ops-analyst 会话剔除", version: 2}
+  um_users: {expr: users, caliber: "去重用户 = COUNT(DISTINCT user_attr)（UM 三段串第三段已解析，原生用户已回退 email）；月窗口过滤；v2：ops-analyst 用户随会话剔除", version: 2}
+
 dimensions:
   day: {type: date, desc: "cited_at（引用）/ q_at（问题）的 date，月窗口 [2026-11-01, 2026-12-01)"}
   channel: {type: string, desc: "渠道=channel 列（owner_auth_source 口径已固化；channel 字段不可信已被视图排除）"}

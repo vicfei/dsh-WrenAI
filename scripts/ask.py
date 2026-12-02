@@ -450,6 +450,8 @@ def main():
     ap.add_argument("--against", metavar="OLD.yaml", help="the old model for --calibers")
     ap.add_argument("--ledger", nargs="?", const="", metavar="PATH",
                     help="with --ask: append the ask as one ndjson event (default PATH sits beside the model)")
+    ap.add_argument("--calibers-print", action="store_true",
+                    help="print the model's metrics/measures with caliber text + versions (zero LLM; MCP wren_calibers surface)")
     ap.add_argument("--ledger-print", nargs="?", const=10, metavar="N", type=int,
                     help="print the last N recorded asks and exit")
     ap.add_argument("--replay", metavar="ID", help="re-execute a recorded ask's SQL now, numbers and caliber versions side by side")
@@ -473,6 +475,13 @@ def main():
         sys.stderr.write(mdlkit.summary(model) + "\n")
     else:
         model = load_yaml(model_path)
+        for sec in ("metrics", "measures", "dimensions", "tables", "joins"):
+            if model.get(sec):
+                continue
+            with open(model_path, encoding="utf-8") as _f:
+                if re.search(rf"(?m)^{sec}:", _f.read()):
+                    sys.stderr.write(f"warning: '{sec}:' section found in {model_path} but parsed empty - "
+                                     "the loader supports the single-line inline-map subset only; multi-line blocks are silently dropped\n")
     if args.init:
         if pg:
             sys.exit("guard: --init is the SQLite demo loader; --pg backends attach to existing data")
@@ -485,6 +494,13 @@ def main():
         if not args.against:
             sys.exit("--calibers needs --against OLD.yaml (the model to diff against)")
         run_calibers(args, model, model_path)
+        return
+    if args.calibers_print:
+        for kind in ("metrics", "measures"):
+            for name, meta in (model.get(kind) or {}).items():
+                cal = meta.get("caliber") or meta.get("desc") or ""
+                ver = meta.get("version", "—")
+                print(f"- **{name}** (v{ver}): {cal}")
         return
     if args.ledger_print is not None:
         path = args.ledger or ledger_default_path(model_path)
