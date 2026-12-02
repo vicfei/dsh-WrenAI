@@ -14,6 +14,7 @@ RUN pip install --no-cache-dir -i ${PIP_INDEX_URL} --trusted-host ${PIP_TRUSTED_
 WORKDIR /app
 COPY scripts/ask.py scripts/pgwire.py scripts/mdl.py scripts/model.py scripts/
 COPY ops-acceptance ops-acceptance
+COPY docs docs
 COPY wren_mcp wren_mcp
 ENV WREN_DUCKDB_PATH=/app/ops-acceptance/ops_replica.duckdb \
     WREN_MCP_PORT=9102
