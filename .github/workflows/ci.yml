@@ -31,3 +31,32 @@ jobs:
 
       - name: package dry-run
         run: npm publish --dry-run
+  mcp-container-e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: install test deps
+        run: pip install fastmcp==4.2.6
+      - name: start deterministic mock LLM (no keys)
+        run: nohup python wren_mcp/mock_llm.py 9201 >/tmp/mock.log 2>&1 &
+      - name: build the single delivery image
+        run: >
+          docker build -f Dockerfile.mcp -t wren-ops-mcp:ci .
+          --build-arg APT_MIRROR=deb.debian.org
+          --build-arg PIP_INDEX_URL=https://pypi.org/simple
+          --build-arg PIP_TRUSTED_HOST=pypi.org
+      - name: run container (duckdb backend, mock LLM)
+        run: |
+          docker run -d --name wren-ci -p 127.0.0.1:9108:9102 \
+            -e MCP_TOKEN=ci-token --add-host=host.docker.internal:host-gateway \
+            -e WREN_LLM_BASE_URL=http://host.docker.internal:9201 \
+            -e WREN_LLM_API_KEY=mock-key wren-ops-mcp:ci
+          for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:9108/ && break; sleep 1; done
+      - name: protocol-level e2e against the container
+        run: |
+          TEST_MCP_PORT=9108 TEST_MCP_TOKEN=ci-token python wren_mcp/test_container.py
+      - name: dump container logs on failure
+        if: failure()
+        run: docker logs wren-ci || true

@@ -1,7 +1,7 @@
 ## Ask: 2026 年 11 月运营知识库每天的引用量（按天列表）
 
 ```sql
-SELECT CAST(cited_at AS DATE) AS day, COUNT(*) AS citation_count FROM v_ops_citations WHERE cited_at >= TIMESTAMP '2026-11-01 00:00:00' AND cited_at < TIMESTAMP '2026-12-01 00:00:00' GROUP BY CAST(cited_at AS DATE) ORDER BY day
+SELECT DATE(cited_at) AS day, COUNT(*) AS citation_count FROM v_ops_citations WHERE cited_at >= TIMESTAMP '2026-11-01 00:00:00' AND cited_at < TIMESTAMP '2026-12-01 00:00:00' GROUP BY DATE(cited_at) ORDER BY day
 ```
 
 | day | citation_count |
@@ -40,5 +40,5 @@ SELECT CAST(cited_at AS DATE) AS day, COUNT(*) AS citation_count FROM v_ops_cita
 ## Calibers riding with this result (metric definitions used)
 
 ---
-*engine: semantic-ask v0 · single-SELECT guard · self-heal retry · backend: DuckDB (ops-acceptance/ops_replica.duckdb) · calibers versioned in semantic/models.yaml · 2026-11-30T19:43:50*
+*engine: semantic-ask v0 · single-SELECT guard · self-heal retry · backend: DuckDB (ops-acceptance/ops_replica.duckdb) · calibers versioned in semantic/models.yaml · 2026-12-02T11:24:54*
 ★ github.com/vicfei/dsh-WrenAI

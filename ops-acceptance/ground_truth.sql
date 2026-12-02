@@ -1,4 +1,5 @@
--- Ground-truth acceptance SQL (per wsl2 brief 2026-11-30 six caliber rules; DuckDB dialect)
+-- Ground-truth acceptance SQL v2 (wsl2 brief 2026-11-30 six rules + 7th pitfall session-attribution
+-- + v2 self-pollution exclusion: ops-analyst agent rows excluded, NULL-safe; DuckDB dialect)
 -- KB 身份：chunks.knowledge_base_id = '76414e83-62fb-4df8-a184-693918ba5972'
 -- 一切行 deleted_at IS NULL；问题行 role='user'；引用=assistant 行 knowledge_references 数组元素
 -- 用户 = COALESCE(NULLIF(split_part(user_id,':',3),''), users.email)；渠道只认 sessions.owner_auth_source
@@ -8,6 +9,7 @@ SELECT date_trunc('day', m.created_at)::DATE AS d, count(*) AS refs
 FROM messages m, UNNEST(json_extract_string(m.knowledge_references, '$[*].id')) AS u(cid)
 JOIN chunks ck ON ck.id = u.cid
 JOIN sessions s ON s.id = m.session_id AND s.deleted_at IS NULL
+  AND s.agent_id IS DISTINCT FROM 'ops-analyst'  -- v2: self-pollution exclusion
 WHERE m.role = 'assistant' AND m.deleted_at IS NULL
   AND ck.knowledge_base_id = '76414e83-62fb-4df8-a184-693918ba5972'
   AND m.created_at >= TIMESTAMP '2026-11-01' AND m.created_at < TIMESTAMP '2026-12-01'
@@ -18,6 +20,7 @@ SELECT count(DISTINCT m.session_id) AS qa_sessions
 FROM messages m, UNNEST(json_extract_string(m.knowledge_references, '$[*].id')) AS u(cid)
 JOIN chunks ck ON ck.id = u.cid
 JOIN sessions s ON s.id = m.session_id AND s.deleted_at IS NULL
+  AND s.agent_id IS DISTINCT FROM 'ops-analyst'  -- v2: self-pollution exclusion
 WHERE m.role = 'assistant' AND m.deleted_at IS NULL
   AND ck.knowledge_base_id = '76414e83-62fb-4df8-a184-693918ba5972'
   AND m.created_at >= TIMESTAMP '2026-11-01' AND m.created_at < TIMESTAMP '2026-12-01';
@@ -27,6 +30,7 @@ SELECT s.owner_auth_source AS chan, count(DISTINCT m.session_id) AS sess
 FROM messages m, UNNEST(json_extract_string(m.knowledge_references, '$[*].id')) AS u(cid)
 JOIN chunks ck ON ck.id = u.cid
 JOIN sessions s ON s.id = m.session_id AND s.deleted_at IS NULL
+  AND s.agent_id IS DISTINCT FROM 'ops-analyst'  -- v2: self-pollution exclusion
 WHERE m.role = 'assistant' AND m.deleted_at IS NULL
   AND ck.knowledge_base_id = '76414e83-62fb-4df8-a184-693918ba5972'
   AND m.created_at >= TIMESTAMP '2026-11-01' AND m.created_at < TIMESTAMP '2026-12-01'
@@ -38,6 +42,7 @@ SELECT COALESCE(NULLIF(split_part(s.user_id, ':', 3), ''), u.email) AS usr,
 FROM messages m, UNNEST(json_extract_string(m.knowledge_references, '$[*].id')) AS u(cid)
 JOIN chunks ck ON ck.id = u.cid
 JOIN sessions s ON s.id = m.session_id AND s.deleted_at IS NULL
+  AND s.agent_id IS DISTINCT FROM 'ops-analyst'  -- v2: self-pollution exclusion
 LEFT JOIN users u ON u.id = s.user_id
 WHERE m.role = 'assistant' AND m.deleted_at IS NULL
   AND ck.knowledge_base_id = '76414e83-62fb-4df8-a184-693918ba5972'
@@ -49,6 +54,7 @@ SELECT COALESCE(s.agent_id, '(none)') AS ag, count(DISTINCT m.session_id) AS ses
 FROM messages m, UNNEST(json_extract_string(m.knowledge_references, '$[*].id')) AS u(cid)
 JOIN chunks ck ON ck.id = u.cid
 JOIN sessions s ON s.id = m.session_id AND s.deleted_at IS NULL
+  AND s.agent_id IS DISTINCT FROM 'ops-analyst'  -- v2: self-pollution exclusion
 WHERE m.role = 'assistant' AND m.deleted_at IS NULL
   AND ck.knowledge_base_id = '76414e83-62fb-4df8-a184-693918ba5972'
   AND m.created_at >= TIMESTAMP '2026-11-01' AND m.created_at < TIMESTAMP '2026-12-01'
@@ -61,6 +67,7 @@ WITH hit AS (
   FROM messages m, UNNEST(json_extract_string(m.knowledge_references, '$[*].id')) AS u(cid)
   JOIN chunks ck ON ck.id = u.cid
   JOIN sessions s ON s.id = m.session_id AND s.deleted_at IS NULL
+  AND s.agent_id IS DISTINCT FROM 'ops-analyst'  -- v2: self-pollution exclusion
   WHERE m.role = 'assistant' AND m.deleted_at IS NULL
     AND ck.knowledge_base_id = '76414e83-62fb-4df8-a184-693918ba5972'
     AND m.created_at >= TIMESTAMP '2026-11-01' AND m.created_at < TIMESTAMP '2026-12-01'
@@ -79,6 +86,7 @@ WITH hit AS (
   FROM messages m, UNNEST(json_extract_string(m.knowledge_references, '$[*].id')) AS u(cid)
   JOIN chunks ck ON ck.id = u.cid
   JOIN sessions s ON s.id = m.session_id AND s.deleted_at IS NULL
+  AND s.agent_id IS DISTINCT FROM 'ops-analyst'  -- v2: self-pollution exclusion
   WHERE m.role = 'assistant' AND m.deleted_at IS NULL
     AND ck.knowledge_base_id = '76414e83-62fb-4df8-a184-693918ba5972'
     AND m.created_at >= TIMESTAMP '2026-11-01' AND m.created_at < TIMESTAMP '2026-12-01'
@@ -100,6 +108,7 @@ WITH hit AS (
   FROM messages m, UNNEST(json_extract_string(m.knowledge_references, '$[*].id')) AS u(cid)
   JOIN chunks ck ON ck.id = u.cid
   JOIN sessions s ON s.id = m.session_id AND s.deleted_at IS NULL
+  AND s.agent_id IS DISTINCT FROM 'ops-analyst'  -- v2: self-pollution exclusion
   WHERE m.role = 'assistant' AND m.deleted_at IS NULL
     AND ck.knowledge_base_id = '76414e83-62fb-4df8-a184-693918ba5972'
     AND m.created_at >= TIMESTAMP '2026-11-01' AND m.created_at < TIMESTAMP '2026-12-01'
@@ -108,6 +117,7 @@ SELECT
   (SELECT count(*) FROM messages m, UNNEST(json_extract_string(m.knowledge_references, '$[*].id')) AS u(cid)
    JOIN chunks ck ON ck.id = u.cid
    JOIN sessions s ON s.id=m.session_id AND s.deleted_at IS NULL
+   AND s.agent_id IS DISTINCT FROM 'ops-analyst'  -- v2
    WHERE m.role='assistant' AND m.deleted_at IS NULL
      AND ck.knowledge_base_id='76414e83-62fb-4df8-a184-693918ba5972'
      AND m.created_at >= TIMESTAMP '2026-11-01' AND m.created_at < TIMESTAMP '2026-12-01') AS refs,
@@ -116,6 +126,7 @@ SELECT
    FROM messages m, UNNEST(json_extract_string(m.knowledge_references, '$[*].id')) AS u(cid)
    JOIN chunks ck ON ck.id = u.cid
    JOIN sessions s ON s.id=m.session_id AND s.deleted_at IS NULL
+   AND s.agent_id IS DISTINCT FROM 'ops-analyst'  -- v2
    LEFT JOIN users u ON u.id=s.user_id
    WHERE m.role='assistant' AND m.deleted_at IS NULL
      AND ck.knowledge_base_id='76414e83-62fb-4df8-a184-693918ba5972'

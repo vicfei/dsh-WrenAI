@@ -68,10 +68,29 @@ con.executemany("INSERT INTO sessions VALUES (?, ?, ?, ?, ?, ?, ?)", sessions_ro
 
 # messages: 1-10 questions per session; assistant rows ~93% carry citations (pitfall 3+4)
 msg_rows, nq = [], 0
+
 def ref_json(chunk_id, seq):
     return json.dumps([{"id": chunk_id, "seq": seq, "score": round(random.uniform(0.3, 0.95), 4),
                         "end_at": random.randint(500, 9000), "content": "chunk text …"}])
+# ── M3.2: ops-analyst self-pollution rows (deterministic, excluded by v2 views) ──
+OPS_AG = "ops-analyst"
+ops_sessions = []
+for i in range(5):
+    sid = f"sess-ops-{i:02d}"
+    created = dt.datetime(2026, 11, 15 + i, 10, 0)
+    ops_sessions.append((sid, "api_external_user:1:OPSAGENT", "web", "web", OPS_AG, created, None))
+    for k in range(2):
+        t = created + dt.timedelta(minutes=k * 5)
+        msg_rows.append((f"msg-{sid}-{k}-q", sid, "user", None, t, None))
+        msg_rows.append((f"msg-{sid}-{k}-a", sid, "assistant",
+                         json.dumps([{"id": f"ck-true-{i:03d}", "seq": k, "score": 0.5,
+                                      "end_at": 1000, "content": "ops-analyst self-citation"}]),
+                         t + dt.timedelta(seconds=10), None))
+con.executemany("INSERT INTO sessions VALUES (?, ?, ?, ?, ?, ?, ?)", ops_sessions)
+
 for sid, uid, src, ch, agent, created, deleted in sessions_rows:
+    if agent == OPS_AG:
+        continue  # ops-analyst messages come only from the deterministic injection block
     n = random.choices([1,2,3,4,5,6,8,10], weights=[42,20,12,9,4,2,2,1])[0]
     nq += n
     for k in range(n):
@@ -101,6 +120,7 @@ SELECT m.id AS msg_id, m.session_id, m.created_at AS cited_at,
 FROM messages m, UNNEST(json_extract_string(m.knowledge_references, '$[*].id')) AS u(cid)
 JOIN chunks ck ON ck.id = u.cid
 JOIN sessions s ON s.id = m.session_id AND s.deleted_at IS NULL
+  AND s.agent_id IS DISTINCT FROM 'ops-analyst'  -- v2: self-pollution exclusion (NULL-safe)
 LEFT JOIN users su ON su.id = s.user_id
 WHERE m.role = 'assistant' AND m.deleted_at IS NULL
   AND ck.knowledge_base_id = '76414e83-62fb-4df8-a184-693918ba5972'
@@ -119,6 +139,7 @@ SELECT m.id AS msg_id, m.session_id, m.created_at AS q_at,
        s.owner_auth_source AS channel, COALESCE(s.agent_id, '(none)') AS agent_id
 FROM messages m JOIN hit ON hit.session_id = m.session_id
 JOIN sessions s ON s.id = m.session_id AND s.deleted_at IS NULL
+  AND s.agent_id IS DISTINCT FROM 'ops-analyst'  -- v2: self-pollution exclusion (NULL-safe)
 LEFT JOIN users su ON su.id = s.user_id
 WHERE m.role = 'user' AND m.deleted_at IS NULL
 """)

@@ -96,6 +96,22 @@ catalog computation, so they live in the engine (zero LLM). Meaning stays human.
       step. Live-checked: wren_calibers through the tool returns the DRIFT
       verdict with exit 1
 
+
+### M3 · wren-ops-mcp: single-image MCP delivery for intranet WeKnora — complete (2026-12-02, #30)
+Final consumer = company-intranet production WeKnora (MCP client; no DSH/Claude Code there);
+deployment artifact = ONE docker image.
+- [x] M3.1 MCP server (fastmcp HTTP/SSE): four tools, Bearer token, backend pinned
+      server-side, ledger on every ask; protocol-level e2e
+- [x] M3.2 caliber v2 (self-pollution exclusion, NULL-safe) — replica proves the
+      v1/v2 delta equals the injected ops-analyst rows exactly; 7/7 reconcile PASS
+- [x] M3.3 single-image packaging (all-Python; curl included; entrypoint self-check;
+      idempotent PG view bootstrap; ~100MB tar; DEPLOY-INTRANET.md)
+- [x] M3.4 CI acceptance gate: docker build + deterministic mock-LLM e2e + auth
+      negative, zero keys
+- Found on the way: multi-line YAML metric blocks silently dropped by the
+  inline-map loader (calibers never rode on the ops model) — model single-lined,
+  loader now warns on silently-dropped sections
+
 ## Discipline
 - Calibers ride with results — never numbers alone; single-SELECT guard is
   non-negotiable; metric definition changes are version bumps, not edits-in-place.

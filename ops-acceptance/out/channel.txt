@@ -13,5 +13,5 @@ SELECT channel, COUNT(DISTINCT session_id) AS sessions FROM v_ops_questions WHER
 ## Calibers riding with this result (metric definitions used)
 
 ---
-*engine: semantic-ask v0 · single-SELECT guard · self-heal retry · backend: DuckDB (ops-acceptance/ops_replica.duckdb) · calibers versioned in semantic/models.yaml · 2026-11-30T19:39:42*
+*engine: semantic-ask v0 · single-SELECT guard · self-heal retry · backend: DuckDB (ops-acceptance/ops_replica.duckdb) · calibers versioned in semantic/models.yaml · 2026-12-02T11:24:54*
 ★ github.com/vicfei/dsh-WrenAI

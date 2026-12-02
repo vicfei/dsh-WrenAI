@@ -1,7 +1,7 @@
 ## Ask: 2026 年 11 月运营知识库按形态（agent）的会话数分布
 
 ```sql
-SELECT agent_id AS agent, COUNT(DISTINCT session_id) AS session_cnt FROM v_ops_questions WHERE q_at >= TIMESTAMP '2026-11-01 00:00:00' AND q_at < TIMESTAMP '2026-12-01 00:00:00' GROUP BY agent_id ORDER BY session_cnt DESC
+SELECT COALESCE(agent_id, '(none)') AS agent, COUNT(DISTINCT session_id) AS session_cnt FROM v_ops_questions WHERE q_at >= TIMESTAMP '2026-11-01 00:00:00' AND q_at < TIMESTAMP '2026-12-01 00:00:00' GROUP BY COALESCE(agent_id, '(none)') ORDER BY session_cnt DESC
 ```
 
 | agent | session_cnt |
@@ -13,5 +13,5 @@ SELECT agent_id AS agent, COUNT(DISTINCT session_id) AS session_cnt FROM v_ops_q
 ## Calibers riding with this result (metric definitions used)
 
 ---
-*engine: semantic-ask v0 · single-SELECT guard · self-heal retry · backend: DuckDB (ops-acceptance/ops_replica.duckdb) · calibers versioned in semantic/models.yaml · 2026-11-30T19:39:44*
+*engine: semantic-ask v0 · single-SELECT guard · self-heal retry · backend: DuckDB (ops-acceptance/ops_replica.duckdb) · calibers versioned in semantic/models.yaml · 2026-12-02T11:24:56*
 ★ github.com/vicfei/dsh-WrenAI

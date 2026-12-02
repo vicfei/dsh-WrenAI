@@ -1,0 +1,21 @@
+# wren-ops-mcp — single-image delivery for intranet WeKnora consumption (#30 M3.3).
+# All-Python: engine is stdlib+pgwire; fastmcp+duckdb are the only installs; no node.
+FROM python:3.12-slim
+ARG PIP_INDEX_URL=http://mirrors.tencentyun.com/pypi/simple
+ARG PIP_TRUSTED_HOST=mirrors.tencentyun.com
+ARG APT_MIRROR=mirrors.tencentyun.com
+# curl is load-bearing: the engine's LLM call shells out to it (zero-dep W1 design)
+RUN sed -i "s|deb.debian.org|${APT_MIRROR}|g" /etc/apt/sources.list.d/debian.sources 2>/dev/null \
+    || sed -i "s|deb.debian.org|${APT_MIRROR}|g" /etc/apt/sources.list \
+    && apt-get update && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+RUN pip install --no-cache-dir -i ${PIP_INDEX_URL} --trusted-host ${PIP_TRUSTED_HOST} \
+      fastmcp==4.2.6 duckdb==2.0.1
+WORKDIR /app
+COPY scripts/ask.py scripts/pgwire.py scripts/mdl.py scripts/model.py scripts/
+COPY ops-acceptance ops-acceptance
+COPY wren_mcp wren_mcp
+ENV WREN_DUCKDB_PATH=/app/ops-acceptance/ops_replica.duckdb \
+    WREN_MCP_PORT=9102
+EXPOSE 9102
+ENTRYPOINT ["python", "wren_mcp/entrypoint.py"]
