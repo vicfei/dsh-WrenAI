@@ -45,3 +45,6 @@ Views exclude the ops-analyst agent's own sessions (`IS DISTINCT FROM`, NULL-saf
 — WeKnora chat sessions asking ops questions do not pollute the next month's
 numbers. Anchors on the shipped replica: 225 refs / 122 sessions / 42 users /
 320 questions; `python ops-acceptance/reconcile.py` re-verifies 7/7 anytime.
+
+## Acceptance first
+Before wiring WeKnora, run `docs/INTRANET-TEST-A.md` (15-minute six-step pass/fail; the image ships it).
